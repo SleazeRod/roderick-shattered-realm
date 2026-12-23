@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#100d1c">
+<title>Roderick: The Shattered Realm</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d1c;color:#eee5d2;font-family:Georgia,serif}
+header{text-align:center;padding:22px 10px;background:#1d1730;border-bottom:2px solid #a88750}
+h1{font-size:25px;color:#e9c78c;margin:5px}
+h2{color:#e9c78c}
+main{max-width:650px;margin:auto;padding:15px}
+.panel{background:#211b30;border:1px solid #57476b;border-radius:12px;padding:16px;margin:12px 0}
+.scene{height:180px;border-radius:10px;background:linear-gradient(#302449,#171426 65%,#090910);display:flex;align-items:center;justify-content:center;text-align:center;font-size:55px}
+p{line-height:1.55}
+label{display:block;margin:12px 0 5px;color:#d9bd8b}
+input,select{width:100%;padding:13px;background:#120f1d;color:white;border:1px solid #79648b;border-radius:8px;font-size:16px}
+button{background:#79552e;color:white;border:1px solid #c59a5a;padding:13px 10px;border-radius:8px;font-size:15px;font-weight:bold;width:100%;margin:5px 0;cursor:pointer;touch-action:manipulation}
+button:active{background:#b58b4e}
+button:disabled{opacity:.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.small{font-size:13px;color:#b9abc9}
+.bar{height:12px;background:#493c50;border-radius:8px;overflow:hidden;margin:6px 0}
+.fill{height:100%;background:#a94c58}
+.spfill{background:#477db5}
+#log{min-height:75px;background:#120f1d;padding:12px;border-radius:8px;line-height:1.5}
+.hidden{display:none}
+footer{text-align:center;color:#867b92;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>RODERICK</h1>
+<div>THE SHATTERED REALM</div>
+<div class="small">A dark fantasy RPG adventure</div>
+</header>
+<main>
+
+<section id="creation" class="panel">
+<div class="scene">⚔️ 🌙 🏰</div>
+<h2>Create Your Adventurer</h2>
+<label>Character name</label>
+<input id="name" value="Adventurer" maxlength="18">
+
+<label>Race</label>
+<select id="race">
+<option>Human</option><option>Elf</option>
+<option>Dwarf</option><option>Beastkin</option>
+</select>
+
+<label>Class</label>
+<select id="class">
+<option>Knight</option><option>Arcanist</option>
+<option>Ranger</option><option>Rogue</option>
+</select>
+
+<label>Main element</label>
+<select id="element">
+<option>Water</option><option>Fire</option>
+<option>Plant</option><option>Earth</option>
+<option>Thunder</option><option>Holy</option>
+<option>Darkness</option>
+</select>
+
+<label>Cryptid companion</label>
+<select id="companion">
+<option>Gloamfox</option><option>Mossling</option>
+<option>Cinderimp</option><option>Rillfin</option>
+<option>Gravemite</option><option>Stormkit</option>
+</select>
+
+<label>Companion element</label>
+<select id="petElement">
+<option>Darkness</option><option>Plant</option>
+<option>Fire</option><option>Water</option>
+<option>Earth</option><option>Thunder</option>
+</select>
+
+<button onclick="startGame()">BEGIN YOUR ADVENTURE</button>
+</section>
+
+<section id="game" class="hidden">
+<div class="panel">
+<div id="heroInfo"></div>
+<div>HP: <span id="hpText"></span></div>
+<div class="bar"><div id="hpBar" class="fill"></div></div>
+<div>SP: <span id="spText"></span></div>
+<div class="bar"><div id="spBar" class="fill spfill"></div></div>
+<div id="goldText"></div>
+</div>
+
+<div class="scene" id="scene">🌲 🌙 🌲</div>
+<div class="panel">
+<h2 id="location">Ashen Crossroads</h2>
+<p id="story">Your journey begins...</p>
+<div id="log">The wind carries a strange whisper.</div>
+</div>
+
+<div id="field" class="panel">
+<h2>Explore</h2>
+<div class="grid">
+<button onclick="goVillage()">Hollowmere</button>
+<button onclick="explore()">Cinderwood</button>
+<button onclick="inspectShrine()">Ancient Shrine</button>
+<button onclick="showInventory()">Inventory</button>
+<button onclick="showStatus()">Character</button>
+<button onclick="rest()">Rest</button>
+</div>
+</div>
+
+<div id="battle" class="panel hidden">
+<h2 id="enemyName">Enemy</h2>
+<div>Enemy HP: <span id="enemyHpText"></span></div>
+<div class="bar"><div id="enemyBar" class="fill"></div></div>
+<div class="grid">
+<button onclick="attack()">Attack</button>
+<button onclick="magic()">Element Art</button>
+<button onclick="defend()">Defend</button>
+<button onclick="usePotion()">Potion</button>
+<button onclick="petAttack()">Companion Attack</button>
+<button onclick="flee()">Flee</button>
+</div>
+</div>
+</section>
+</main>
+<footer>RODERICK: THE SHATTERED REALM · Original RPG prototype</footer>
+
+<script>
+let player={}, enemy={}, gold=100, level=1, xp=0;
+let inventory=["Iron Sword","Small Potion","Small Potion"];
+let souls=[], guarding=false, companionReady=true;
+
+const classStats={
+Knight:[42,12,7,4],
+Arcanist:[27,30,3,8],
+Ranger:[33,18,5,6],
+Rogue:[30,16,5,5]
+};
+
+function startGame(){
+let c=document.getElementById("class").value;
+let s=classStats[c];
+player={
+name:document.getElementById("name").value||"Adventurer",
+race:document.getElementById("race").value,
+class:c,
+element:document.getElementById("element").value,
+companion:document.getElementById("companion").value,
+petElement:document.getElementById("petElement").value,
+maxHp:s[0],hp:s[0],maxSp:s[1],sp:s[1],
+str:s[2],int:s[3]
+};
+document.getElementById("creation").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+document.getElementById("story").textContent=
+"You awaken on a forgotten road beneath a violet sky. Your companion emerges from the shadows. Something is watching you.";
+document.getElementById("log").textContent=
+player.companion+": Something is following us. We should keep moving.";
+document.getElementById("heroInfo").textContent=
+player.name+" · Level 1 "+player.class+" · "+player.race+" · "+player.element;
+update();
+}
+
+function update(){
+document.getElementById("hpText").textContent=player.hp+"/"+player.maxHp;
+document.getElementById("spText").textContent=player.sp+"/"+player.maxSp;
+document.getElementById("hpBar").style.width=(player.hp/player.maxHp*100)+"%";
+document.getElementById("spBar").style.width=(player.sp/player.maxSp*100)+"%";
+document.getElementById("goldText").textContent="Gold: "+gold+"  |  Level: "+level+"  |  XP: "+xp;
+if(enemy){
+document.getElementById("enemyHpText").textContent=Math.max(0,enemy.hp)+"/"+enemy.maxHp;
+document.getElementById("enemyBar").style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+"%";
+}
+}
+
+function log(t){document.getElementById("log").textContent=t}
+function showBattle(on){
+document.getElementById("field").classList.toggle("hidden",on);
+document.getElementById("battle").classList.toggle("hidden",!on);
+}
+
+function encounter(name,hp,element){
+enemy={name,hp,maxHp:hp,element};
+document.getElementById("enemyName").textContent=name+" · "+element;
+document.getElementById("scene").textContent="⚔️  👹  ⚔️";
+showBattle(true);
+log(name+" attacks! Choose your action.");
+update();
+}
+
+function explore(){
+document.getElementById("location").textContent="Cinderwood";
+document.getElementById("scene").textContent="🌲 🌲 🐺 🌲";
+document.getElementById("story").textContent=
+"The forest is unnaturally silent. A creature steps out between the trees.";
+encounter("Ashen Wolf",35,"Fire");
+}
+
+function goVillage(){
+document.getElementById("location").textContent="Hollowmere";
+document.getElementById("scene").textContent="🏘️ 🌙 🕯️";
+document.getElementById("story").textContent=
+"The villagers close their doors as you arrive. An old merchant watches from beneath a hood.";
+log("Merchant: Strange times. Strange creatures. I would be careful beyond these walls.");
+showBattle(false);
+}
+
+function inspectShrine(){
+document.getElementById("location").textContent="Ancient Shrine";
+document.getElementById("scene").textContent="🗿 ✨";
+document.getElementById("story").textContent=
+"An inscription describes the elemental cycle: Water overcomes Fire, Fire overcomes Plant, Plant overcomes Earth, Earth overcomes Thunder, and Thunder overcomes Water.";
+log("You discover a hidden Small Potion.");
+inventory.push("Small Potion");
+}
+
+function effectiveness(a,b){
+const cycle=["Water","Fire","Plant","Earth","Thunder"];
+let i=cycle.indexOf(a),j=cycle.indexOf(b);
+if(i>=0&&j>=0&&((i+1)%5===j))return 1.5;
+if(i>=0&&j>=0&&((j+1)%5===i))return .75;
+if(a==="Holy"||a==="Darkness")return 1.5;
+return 1;
+}
+
+function enemyTurn(){
+if(enemy.hp<=0)return;
+let damage=guarding?2:5;
+guarding=false;
+player.hp=Math.max(0,player.hp-damage);
+log(enemy.name+" strikes you for "+damage+" damage.");
+if(player.hp<=0){
+log("You collapse. Your companion drags you back to Hollowmere. You recover, but lose 20 gold.");
+player.hp=Math.ceil(player.maxHp*.6);
+gold=Math.max(0,gold-20);
+showBattle(false);
+}
+update();
+}
+
+function attack(){
+let d=player.str+5+Math.floor(Math.random()*4);
+enemy.hp=Math.max(0,enemy.hp-d);
+if(enemy.hp<=0){victory();return}
+log("You attack for "+d+" damage.");
+enemyTurn();
+}
+
+function magic(){
+if(player.sp<5){log("Not enough SP.");return}
+player.sp-=5;
+let d=Math.floor((player.int+7)*effectiveness(player.element,enemy.element));
+enemy.hp=Math.max(0,enemy.hp-d);
+if(enemy.hp<=0){victory();return}
+log(player.element+" Art deals "+d+" damage!");
+enemyTurn();
+}
+
+function defend(){
+guarding=true;
+log("You take a defensive stance.");
+enemyTurn();
+}
+
+function usePotion(){
+let i=inventory.indexOf("Small Potion");
+if(i<0){log("You have no Small Potions.");return}
+inventory.splice(i,1);
+player.hp=Math.min(player.maxHp,player.hp+20);
+log("You recover 20 HP.");
+enemyTurn();
+}
+
+function petAttack(){
+let d=9+Math.floor(Math.random()*5);
+enemy.hp=Math.max(0,enemy.hp-d);
+if(enemy.hp<=0){victory();return}
+log(player.companion+" uses a special attack for "+d+" damage!");
+enemyTurn();
+}
+
+function flee(){
+showBattle(false);
+log("You escaped from battle.");
+}
+
+function victory(){
+gold+=25;
+xp+=20;
+inventory.push("Monster Fang");
+if(xp>=40){
+xp-=40;level++;
+player.maxHp+=5;player.maxSp+=3;
+player.hp=player.maxHp;player.sp=player.maxSp;
+log("Victory! Level up! You are now level "+level+".");
+}else{
+log("Victory! You gained 25 gold and a Monster Fang.");
+}
+showBattle(false);
+document.getElementById("scene").textContent="🏆 ✨";
+update();
+}
+
+function rest(){
+player.hp=player.maxHp;
+player.sp=player.maxSp;
+log("You rest and recover all HP and SP.");
+update();
+}
+
+function showInventory(){
+log("Inventory: "+inventory.join(", ")+
+(souls.length?" | Element Souls: "+souls.join(", "):""));
+}
+
+function showStatus(){
+log(player.name+" | "+player.race+" "+player.class+
+" | Level "+level+" | STR "+player.str+" | INT "+player.int+
+" | Element "+player.element+" | Companion "+player.companion+
+" ("+player.petElement+").");
+}
+</script>
+</body>
+</html>
