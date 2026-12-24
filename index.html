@@ -1,55 +1,200 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#100d19"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><title>Roderick: The Shattered Realm</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Roderick: Shattered Realm</title>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 <style>
-:root{--bg:#100d19;--panel:#211b2d;--panel2:#30253d;--gold:#e9c77b;--ink:#f2e8d5;--muted:#b8a9c4;--red:#d86d73;--green:#83c49a;--blue:#7ebbd6}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#332442,#100d19 65%);color:var(--ink);font-family:Georgia,serif;min-height:100vh}button,select{font:inherit}#app{max-width:980px;margin:auto;padding:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px}.logo{font-weight:bold;letter-spacing:2px;color:var(--gold);font-size:clamp(15px,3vw,23px)}.sub{color:var(--muted);font:11px monospace;letter-spacing:2px}.hud{display:flex;gap:8px;flex-wrap:wrap;font:12px monospace;color:var(--gold)}.screen{border:2px solid #806b91;border-radius:10px;background:#171321;box-shadow:0 0 0 3px #08070d,0 12px 35px #0009;overflow:hidden}.scene{position:relative;min-height:260px;background:#171321;overflow:hidden}.scene canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.overlay{position:absolute;inset:auto 0 0;padding:12px;background:linear-gradient(transparent,#0d0a15 35%);display:flex;justify-content:space-between;align-items:end;gap:10px}.loc{font:12px monospace;color:var(--gold);text-shadow:1px 2px #000}.tag{font:10px monospace;color:#e4d7e8;background:#30253d;padding:5px 8px;border:1px solid #79618b;border-radius:4px}.content{padding:12px}.panel{background:var(--panel);border:1px solid #594767;border-radius:7px;padding:11px;margin:8px 0}.title{color:var(--gold);font-size:18px;margin:0 0 7px}.desc{color:#d2c7d8;font-size:14px;line-height:1.5}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}button{background:linear-gradient(#59466d,#342840);border:1px solid #a18ab0;color:#fff1d8;border-radius:5px;padding:10px 12px;cursor:pointer;box-shadow:0 3px #100b17;touch-action:manipulation}button:active{transform:translateY(2px);box-shadow:0 1px #100b17}button.primary{background:linear-gradient(#94733f,#594326);border-color:#d5b978}button:disabled{opacity:.35;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{font:12px monospace;color:#d9cce2}.bar{height:7px;background:#100d19;border-radius:8px;overflow:hidden;margin:4px 0 7px}.bar i{display:block;height:100%;background:var(--green)}.bar.mp i{background:var(--blue)}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tabs button{padding:7px 10px;font-size:12px}.hidden{display:none!important}.dialogue{background:#100d19;border:1px solid #806b91;border-radius:6px;padding:12px;line-height:1.5;margin-top:8px}.speaker{color:var(--gold);font: bold 12px monospace;margin-bottom:5px}.battlefield{display:flex;justify-content:space-around;align-items:end;min-height:130px;padding:18px;background:linear-gradient(#27233a,#181322);border-bottom:1px solid #51425d}.sprite{font-size:42px;filter:drop-shadow(0 5px 2px #0009);text-align:center}.sprite small{display:block;font:10px monospace;color:#e8d9b9}.log{font:12px monospace;line-height:1.5;color:#d4c5df;max-height:90px;overflow:auto}.foot{font:10px monospace;color:#8e8197;text-align:center;padding:12px}.choice{display:flex;justify-content:space-between;align-items:center;gap:8px}.choice strong{color:#f0d89d}.pill{display:inline-block;border:1px solid #776486;border-radius:99px;padding:2px 7px;font:10px monospace;color:#d8c4e8}.notice{color:var(--green);font:12px monospace;min-height:18px}.small{font-size:12px;color:var(--muted)}@media(min-width:700px){.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:10px}.scene{min-height:350px}.content{padding:16px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style></head><body><div id="app">
-<div class="top"><div><div class="logo">✦ RODERICK: THE SHATTERED REALM</div><div class="sub">A CHRONICLE OF IMAGINATION & RUIN</div></div><div class="hud"><span id="gold">◈ 120 G</span><span id="level">LV 1</span></div></div>
-<div class="layout"><section class="screen"><div class="scene"><canvas id="world" width="480" height="270"></canvas><div class="overlay"><div class="loc" id="location">THE ASHEN CROSSROADS</div><span class="tag" id="mode">EXPLORATION</span></div></div><div class="content"><div id="main"></div></div></section>
-<aside class="screen"><div class="content"><h2 class="title">Party & Status</h2><div id="party"></div><div class="tabs"><button onclick="showTab('status')">Status</button><button onclick="showTab('inventory')">Inventory</button><button onclick="showTab('skills')">Skills</button><button onclick="showTab('journal')">Journal</button></div><div id="side"></div><div class="panel"><div class="title">Field Notes</div><div class="small">Element cycle: Water → Fire → Plant → Earth → Thunder → Water. Holy and Darkness strike all elements with advantage.</div></div></div></aside></div>
-<div class="foot">MOBILE RPG PROTOTYPE · AUTOSAVES IN THIS BROWSER · ORIGINAL GAME CONCEPT</div></div>
+* { box-sizing:border-box; }
+html,body {
+ margin:0; width:100%; height:100%;
+ overflow:hidden; background:#101018;
+ touch-action:none;
+}
+canvas { display:block; }
+#hud {
+ position:absolute; top:12px; left:12px;
+ color:white; font: bold 13px Arial;
+ text-shadow:1px 2px 3px black;
+ pointer-events:none;
+}
+.bar { width:125px; height:9px; background:#333; margin:5px 0; border:1px solid #aaa; }
+.fill { height:100%; width:100%; }
+#hp { background:#b52235; }
+#mp { background:#2865bd; }
+#controls {
+ position:absolute; inset:0; pointer-events:none;
+}
+#stick {
+ position:absolute; bottom:28px; left:28px;
+ width:125px; height:125px; border-radius:50%;
+ background:#ffffff20; border:2px solid #ffffff65;
+ pointer-events:auto; touch-action:none;
+}
+#knob {
+ position:absolute; width:48px; height:48px;
+ left:36px; top:36px; border-radius:50%;
+ background:#ddddddaa; border:2px solid white;
+}
+.actions {
+ position:absolute; bottom:30px; right:22px;
+ display:grid; grid-template-columns:65px 65px;
+ gap:12px; pointer-events:auto;
+}
+button {
+ width:65px; height:65px; border-radius:50%;
+ border:2px solid #ddd; background:#292c48dd;
+ color:white; font-weight:bold; font-size:11px;
+ touch-action:none;
+}
+button:active { background:#777; }
+#message {
+ position:absolute; bottom:175px; width:100%;
+ text-align:center; color:white;
+ font:bold 14px Arial; text-shadow:1px 2px 3px black;
+ pointer-events:none;
+}
+</style>
+</head>
+<body>
+<div id="hud">
+ RODERICK · LEVEL 1
+ <div>HP <div class="bar"><div id="hp" class="fill"></div></div></div>
+ <div>MP <div class="bar"><div id="mp" class="fill"></div></div></div>
+</div>
+<div id="message">THE SHATTERED REALM</div>
+<div id="controls">
+ <div id="stick"><div id="knob"></div></div>
+ <div class="actions">
+ <button id="attack">ATTACK</button>
+ <button id="skill">SKILL</button>
+ <button id="interact">INTERACT</button>
+ <button id="menu">MENU</button>
+ </div>
+</div>
 <script>
-const $=id=>document.getElementById(id);const cycle=['Water','Fire','Plant','Earth','Thunder'];const icons={Water:'◈',Fire:'♨',Plant:'❀',Earth:'⬟',Thunder:'ϟ',Holy:'✧',Darkness:'☾'};
-const classes={Knight:{hp:42,sp:12,str:8,int:3,agi:4,luk:3,dex:5,vit:8,desc:'A steadfast vanguard. High HP and defense; protects allies.'},Arcanist:{hp:27,sp:30,str:3,int:9,agi:5,luk:4,dex:6,vit:4,desc:'A scholar of forbidden forces. Powerful magic and deep SP reserves.'},Ranger:{hp:33,sp:18,str:5,int:4,agi:8,luk:6,dex:9,vit:5,desc:'A precise hunter. High accuracy, speed and field utility.'},Rogue:{hp:30,sp:16,str:6,int:4,agi:9,luk:9,dex:7,vit:4,desc:'A cunning opportunist. Excels at stealing and evasion.'}};
-let state={name:'',cls:'Knight',element:'Water',companion:'',compElement:'',gold:120,loc:'The Ashen Crossroads',step:0,screen:'intro',tab:'status',party:[],bench:[],items:{Potion:3,Ether:1},gear:{weapon:'Ironbound Blade',armor:'Traveler’s Coat'},soul:null,weaponSlots:1,exp:0,level:1,points:0,flags:{},log:[],enemy:null,turn:0};
-function hero(){return state.party[0]}function makeChar(name,cls,element,face='🛡️'){let c=classes[cls];return {name,cls,element,face,level:1,exp:0,hp:c.hp,maxhp:c.hp,sp:c.sp,maxsp:c.sp,str:c.str,int:c.int,agi:c.agi,luk:c.luk,dex:c.dex,vit:c.vit,points:0,weapon:'Ironbound Blade',armor:'Traveler’s Coat',slots:1,soul:null,active:true}}
-function say(speaker,text,buttons=[]){$('main').innerHTML=`<div class="dialogue"><div class="speaker">${speaker}</div>${text}</div><div class="actions">${buttons.map(b=>`<button class="${b.primary?'primary':''}" onclick="${b.fn}">${b.label}</button>`).join('')}</div>`}
-function intro(){state.screen='intro';draw('ruins');$('location').textContent='A ROOM BETWEEN DREAMS';say('RODERICK','“Reality is a stubborn thing. Fortunately, imagination has terrible manners.” A quiet, long-haired metalhead stands half in shadow: chocolate-brown hair with copper glints, close-cut sides, purple-tinted glasses and a small gold septum ring. His black coat bears a worn band patch. “I will not walk beside you. I have roads of my own to keep. But when you need a tool, a truth, or a way forward, look for my wagon.”',[{label:'Begin character creation',primary:true,fn:'creation()'}]);}
-function creation(){state.screen='create';draw('camp');$('location').textContent='THE WAYFARER’S MIRROR';$('main').innerHTML=`<div class="panel"><h3 class="title">Create your adventurer</h3><label class="small">Name</label><input id="cname" value="Wanderer" maxlength="14" style="width:100%;padding:9px;background:#100d19;color:white;border:1px solid #776486;border-radius:4px;margin:5px 0 10px"><label class="small">Class</label><select id="cclass" style="width:100%;padding:9px;background:#100d19;color:white;margin:5px 0 10px">${Object.keys(classes).map(c=>`<option>${c}</option>`).join('')}</select><div id="classdesc" class="small">${classes.Knight.desc}</div><label class="small">Main element</label><select id="celement" style="width:100%;padding:9px;background:#100d19;color:white;margin:5px 0 10px">${cycle.map(e=>`<option>${e}</option>`).join('')}</select><label class="small">Appearance / portrait</label><select id="cface" style="width:100%;padding:9px;background:#100d19;color:white;margin:5px 0 10px"><option>🛡️ Armored</option><option>🧙 Hooded</option><option>🏹 Cloaked</option><option>⚔️ Warrior</option><option>🗡️ Wanderer</option></select><button class="primary" onclick="confirmCreation()">Confirm adventurer</button></div>`;$('cclass').onchange=()=>{$('classdesc').textContent=classes[$('cclass').value].desc;};}
-function confirmCreation(){let cls=$('cclass').value;state.name=$('cname').value.trim()||'Wanderer';state.cls=cls;state.element=$('celement').value;let face=$('cface').value.split(' ')[0];state.party=[makeChar(state.name,cls,state.element,face)];companionPick();}
-function companionPick(){state.screen='companion';draw('forest');$('location').textContent='THE BEASTWARDEN’S GLADE';let pets=[['Gloamfox','🦊','Darkness','A dusk-born fox that slips between shadows.'],['Mossling','🦌','Plant','A gentle antlered spirit that mends wounds.'],['Cinderimp','🦎','Fire','A stubborn ember-lizard with explosive tricks.'],['Rillfin','🦦','Water','A river cryptid that shields and restores.'],['Gravemite','🦔','Earth','A plated burrower with stubborn defenses.'],['Stormkit','🐈','Thunder','A crackling feline that strikes before it is seen.']];$('main').innerHTML=`<h3 class="title">Choose your cryptid companion</h3><p class="desc">Your partner is customizable and fights beside you. Choose its appearance below, then assign its elemental affinity.</p><label class="small">Companion element</label><select id="petElement" style="width:100%;padding:9px;background:#100d19;color:white;margin:5px 0 10px">${cycle.map(e=>`<option>${e}</option>`).join('')}<option>Holy</option><option>Darkness</option></select><div class="grid">${pets.map((p,i)=>`<div class="panel"><div style="font-size:30px">${p[1]}</div><strong>${p[0]}</strong> <span class="pill">${p[2]}</span><p class="small">${p[3]}</p><button onclick="choosePet(${i})">Choose</button></div>`).join('')}</div>`;window.pets=pets;}
-function choosePet(i){let p=window.pets[i];state.companion=p[0];state.compElement=$('petElement')?.value||p[2];state.party.push({name:p[0],cls:'Cryptid',element:p[2],face:p[1],level:1,hp:26,maxhp:26,sp:15,maxsp:15,str:5,int:6,agi:8,luk:6,dex:7,vit:5,points:0,active:true});state.party.push({name:'Maia',age:10,cls:'Acolyte',element:'Holy',face:'✨',level:1,hp:30,maxhp:30,sp:24,maxsp:24,str:3,int:8,agi:5,luk:5,dex:6,vit:5,points:0,active:true});state.party.push({name:'Gaby',cls:'Duelist',element:'Fire',face:'🗡️',level:1,hp:34,maxhp:34,sp:14,maxsp:14,str:8,int:3,agi:7,luk:5,dex:7,vit:5,points:0,active:true});state.bench=[{name:'Bertha',age:46,cls:'Runesmith',element:'Earth',face:'🔨',level:1,hp:40,maxhp:40,sp:18,maxsp:18,str:7,int:6,agi:3,luk:4,dex:5,vit:8,points:0,active:false},{name:'Antonio',age:55,undead:true,cls:'Graveguard',element:'Darkness',face:'💀',level:1,hp:36,maxhp:36,sp:20,maxsp:20,str:7,int:6,agi:6,luk:4,dex:6,vit:6,points:0,active:false}];state.flags.metMaia=true;state.flags.metGaby=true;overworld();}
-function overworld(){state.screen='world';state.loc='The Ashen Crossroads';$('location').textContent=state.loc;draw('crossroads');say('RODERICK','“A sound choice. Keep your companion close. The roads ahead have started dreaming without permission.”',[{label:'Explore the crossroads',primary:true,fn:'hub()'},{label:'Read the prologue',fn:'prologue()'}]);update();}
-function prologue(){say('NARRATOR','In the beginning, there was a man, a quiet room, and two beloved pets: Fortufa, a female Malinois cryptid, and Banana, a female calico cryptid. In the dream they became powerful leaders of a growing movement. They want a homeland where animals and cryptids can live safely, far from human rule and the prejudice of other races. Their methods are frightening, their jokes oddly cheerful, and their power is real inside this world. Somewhere beyond the painted sky, the wandering sage Roderick watches quietly.',[{label:'Continue',primary:true,fn:'hub()'}]);}
-function hub(){state.screen='world';draw('crossroads');$('location').textContent='THE ASHEN CROSSROADS';$('main').innerHTML=`<h3 class="title">The Ashen Crossroads</h3><p class="desc">A cracked stone road divides a forest of silver thorns from a village built around a dead bell tower. A weathered sign points toward three destinations.</p><div class="grid"><div class="panel"><strong>⚔️ Cinderwood</strong><p class="small">A thorn-choked forest. Low-level beasts and hidden paths.</p><button onclick="enterArea('Cinderwood')">Travel</button></div><div class="panel"><strong>🏘️ Hollowmere</strong><p class="small">A refuge with shops, rumors and familiar faces.</p><button onclick="enterArea('Hollowmere')">Enter</button></div><div class="panel"><strong>⛩️ Sunken Shrine</strong><p class="small">A sealed ruin. Something watches beneath the water.</p><button onclick="enterArea('Sunken Shrine')">Explore</button></div></div><div class="actions"><button onclick="shop()">Roderick’s traveling shop</button><button onclick="rest()">Rest (20 G)</button><button onclick="mapSkills()">Field skills</button><button onclick="startBattle('Ash Wolf')">Test battle</button></div>`;update();}
-function enterArea(a){state.loc=a;$('location').textContent=a.toUpperCase();if(a==='Hollowmere'){draw('village');say('MAIA','“I am ten. I know I am supposed to be brave, but this place is so dark. Could you stay close? I think the bell is ringing from underneath us.”',[{label:'Visit the market',primary:true,fn:'shop()'},{label:'Speak with Gaby',fn:'gabyTalk()'},{label:'Return to crossroads',fn:'hub()'}]);}else if(a==='Cinderwood'){draw('forest');say('GABY','“Stay alert. The roots move when nobody looks at them. I am not joking.”',[{label:'Search the woods',primary:true,fn:'forestEvent()'},{label:'Return',fn:'hub()'}]);}else{draw('shrine');say('BERTHA','“Easy now, dear. No need to rush into an ancient ruin just because it looks mysterious. Bring me a shard from the guardian and I’ll see what I can learn. And please, keep the little ones behind you.”',[{label:'Approach the shrine',primary:true,fn:'shrineEvent()'},{label:'Return',fn:'hub()'}]);}}
-function gabyTalk(){say('GABY','“I fight because someone has to. I joke because otherwise I might start thinking too much. Bertha says that is not a healthy coping strategy. Bertha is usually right.”',[{label:'Back',fn:'enterArea(\'Hollowmere\')'}]);}
-function forestEvent(){if(!state.flags.forestChest){state.flags.forestChest=true;state.gold+=35;state.items.Potion=(state.items.Potion||0)+1;say('FOUND: ROOTBOUND CACHE','Inside: 35 G and a Potion. A faint green sigil glows on the nearby bramble gate.',[{label:'Continue into the woods',primary:true,fn:"startBattle('Thornling')"},{label:'Return to crossroads',fn:'hub()'}]);}else startBattle('Thornling');update();}
-function shrineEvent(){if(!state.flags.shrineOpen){say('SEALED DOOR','The door bears three elemental marks. A weapon soul might resonate with it. For now, the stone refuses to move.',[{label:'Inspect the altar',fn:'startBattle(\'Drowned Acolyte\')'},{label:'Leave',fn:'hub()'}]);}else say('SUNken SHRINE','The seal is broken. Cool air rises from the stairs below.',[{label:'Descend',primary:true,fn:"startBattle('Tide Warden')"},{label:'Return',fn:'hub()'}]);}
-function shop(){state.screen='shop';draw('village');$('location').textContent='RODERICK’S WAGON';let stock=[['Bronze Edge','weapon',85,'ATK +4'],['Ashwood Staff','weapon',95,'MAG +4'],['Mithril Saber','weapon',260,'ATK +10 · 2 soul slots'],['Traveler Mail','armor',75,'DEF +3'],['Mithril Cuirass','armor',220,'DEF +9'],['Potion','item',25,'Restore 30 HP'],['Ether','item',40,'Restore 15 SP']];$('main').innerHTML=`<h3 class="title">Roderick’s Traveling Shop</h3><p class="desc">A long-haired man in black waits behind the counter, purple lenses catching the lantern light. His copper-brown hair falls over the collar of his coat; a tiny gold ring glints at his septum. “Good steel is honest. Enchanted steel is expensive. I sell both. And no, I do not have time to explain why your map keeps changing.”</p>${stock.map((s,i)=>`<div class="panel choice"><div><strong>${s[0]}</strong><div class="small">${s[3]}</div></div><button onclick="buy(${i})">${s[2]} G</button></div>`).join('')}<button onclick="hub()">Leave shop</button>`;window.stock=stock;}
-function buy(i){let s=window.stock[i];if(state.gold<s[2])return notice('Not enough gold.');state.gold-=s[2];if(s[1]==='weapon'){hero().weapon=s[0];hero().slots=s[0].includes('Mithril')?2:1;state.gear.weapon=s[0];}else if(s[1]==='armor'){hero().armor=s[0];state.gear.armor=s[0];}else state.items[s[0]]=(state.items[s[0]]||0)+1;update();shop();notice(`${s[0]} purchased.`);}
-function notice(t){$('notice')?.remove();let n=document.createElement('div');n.id='notice';n.className='notice';n.textContent=t;$('main').prepend(n);}
-function rest(){if(state.gold<20)return notice('Not enough gold.');state.gold-=20;state.party.concat(state.bench).forEach(c=>{c.hp=c.maxhp;c.sp=c.maxsp});update();hub();notice('The party is fully restored.');}
-function mapSkills(){say('FIELD SKILLS','Some abilities work outside combat. As the party grows, skills will reveal hidden passages, burn thorn walls, move stone blocks and cross broken bridges. Current skill: <strong>Kindle</strong> — light unlit braziers and burn dry brambles.',[{label:'Try the bramble seal',primary:true,fn:'burnSeal()'},{label:'Back',fn:'hub()'}]);}
-function burnSeal(){if(state.element==='Fire'||state.compElement==='Fire'||state.flags.fireSoul){state.flags.shrineOpen=true;say('FIELD SKILL: KINDLE','The brambles curl into ash. A hidden stairway opens beneath the shrine.',[{label:'Continue',primary:true,fn:'enterArea(\'Sunken Shrine\')'}]);}else say('SEALED','You need a Fire-aligned ally or a Fire Soul to burn this seal.',[{label:'Back',fn:'hub()'}]);}
-const enemies={'Ash Wolf':{hp:34,atk:7,def:2,exp:18,gold:22,drop:'Wolf Pelt'},'Thornling':{hp:42,atk:8,def:3,exp:24,gold:30,drop:'Briar Knot'},'Drowned Acolyte':{hp:65,atk:10,def:4,exp:40,gold:48,drop:'Tarnished Charm'},'Tide Warden':{hp:145,atk:15,def:7,exp:110,gold:130,drop:'Water Soul',boss:true}};
-function startBattle(name){let e=enemies[name]||enemies['Ash Wolf'];state.enemy={...e,name,hp:e.hp,maxhp:e.hp};state.screen='battle';state.turn=0;draw('battle');$('location').textContent='HOSTILE ENCOUNTER';renderBattle(`${name} emerges from the dark.`);}
-function renderBattle(log='Choose an action.'){let e=state.enemy;if(!e)return;let alive=state.party.filter(c=>c.active&&c.hp>0).slice(0,4);$('main').innerHTML=`<div class="battlefield"><div class="sprite">${alive.map(c=>c.face).join(' ') }<small>YOUR PARTY</small></div><div class="sprite">${e.boss?'🐺👁️':'👹'}<small>${e.name}</small></div></div><div class="panel"><strong>${e.name}</strong><div class="bar"><i style="width:${100*e.hp/e.maxhp}%;background:var(--red)"></i></div><div class="small">${e.hp} / ${e.maxhp} HP</div></div><div class="log" id="log">${log}</div><div class="grid"><button class="primary" onclick="attack()">⚔ Attack</button><button onclick="elementAttack()">✦ Element Art</button><button onclick="specialAttack('Holy')">✧ Holy</button><button onclick="specialAttack('Darkness')">☾ Darkness</button><button onclick="usePotion()">Potion (${state.items.Potion||0})</button><button onclick="tryFlee()">Flee</button></div>`;update();}
-function effective(a,d){if(a==='Holy'||a==='Darkness')return 1.7;if(cycle[(cycle.indexOf(a)+1)%5]===d)return 1.5;if(cycle[(cycle.indexOf(d)+1)%5]===a)return .7;return 1;}
-function playerHit(mult=1,element=null){let c=hero(),e=state.enemy;if(element&&c.sp<5)return renderBattle('Not enough SP.');if(element)c.sp-=5;let base=Math.max(1,c.str*2+Math.floor(c.level*1.5)-e.def);let m=element?effective(element,e.element||'Plant'):1;let dmg=Math.floor(base*mult*m);e.hp=Math.max(0,e.hp-dmg);if(e.hp<=0){winBattle();return;}enemyTurn(`${c.name} deals ${dmg} damage${element?' with '+element:''}.`);}
-function attack(){playerHit(1.0)}function elementAttack(){playerHit(1.45,hero().element)}function specialAttack(el){if(hero().sp<9)return renderBattle('Not enough SP for a sacred / abyssal art.');hero().sp-=9;playerHit(2.0,el)}
-function enemyTurn(log){let e=state.enemy,alive=state.party.filter(c=>c.active&&c.hp>0);let target=alive[Math.floor(Math.random()*alive.length)];let dmg=Math.max(1,e.atk-target.vit*.45);target.hp=Math.max(0,target.hp-Math.floor(dmg));if(!alive.some(c=>c.hp>0)){state.screen='defeat';say('DEFEAT','The party falls. Roderick gathers the scattered gear and brings you back to the crossroads, lighter by 30 gold.',[{label:'Return',primary:true,fn:'revive()'}]);return;}renderBattle(`${log}<br>${e.name} strikes ${target.name} for ${Math.floor(dmg)} damage.`);}
-function winBattle(){let e=state.enemy;state.gold+=e.gold;state.exp+=e.exp;state.items.Potion=(state.items.Potion||0)+0;if(e.drop==='Water Soul'){hero().soul='Water Soul';hero().slots=Math.max(1,hero().slots);state.flags.bossWater=true;}else state.items[e.drop]=(state.items[e.drop]||0)+1;if(e.boss)state.flags.shrineOpen=true;state.party.filter(c=>c.active).forEach(c=>{c.exp+=e.exp});state.enemy=null;levelCheck();say('VICTORY',`The enemy is defeated. You gained ${e.exp} EXP and ${e.gold} G. Loot: <strong>${e.drop}</strong>.${e.boss?' The guardian’s Water Soul hums in your weapon.':''}`,[{label:'Continue',primary:true,fn:'hub()'}]);draw('victory');update();}
-function levelCheck(){state.party.filter(c=>c.active).forEach(c=>{if(c.exp>=c.level*45){c.exp-=c.level*45;c.level++;c.points+=3;c.maxhp+=5;c.maxsp+=2;c.hp=c.maxhp;c.sp=c.maxsp;if(c===hero())state.level=c.level;}});}
-function tryFlee(){if(Math.random()<.65){state.enemy=null;hub();}else enemyTurn('Escape failed.');}function usePotion(){if(!state.items.Potion)return renderBattle('No Potions remaining.');state.items.Potion--;let c=state.party.find(x=>x.active&&x.hp<x.maxhp)||hero();c.hp=Math.min(c.maxhp,c.hp+30);enemyTurn(`${c.name} recovers 30 HP.`)}function revive(){state.party.forEach(c=>{c.hp=Math.max(1,Math.floor(c.maxhp*.5));c.sp=c.maxsp});state.gold=Math.max(0,state.gold-30);hub();}
-function showTab(t){state.tab=t;let el=$('side');if(t==='status'){el.innerHTML=state.party.concat(state.bench).map(c=>`<div class="panel"><strong>${c.face} ${c.name}</strong> <span class="pill">${c.cls}</span><div class="small">Lv ${c.level} · ${c.element}</div><div class="small">HP ${c.hp}/${c.maxhp} · SP ${c.sp}/${c.maxsp}</div><div class="actions"><button onclick="spend('${c.name}','str')">STR +</button><button onclick="spend('${c.name}','int')">INT +</button><button onclick="spend('${c.name}','agi')">AGI +</button><button onclick="spend('${c.name}','vit')">VIT +</button><button onclick="spend('${c.name}','dex')">DEX +</button><button onclick="spend('${c.name}','luk')">LUK +</button></div><div class="small">Unspent points: ${c.points||0}</div></div>`).join('');}else if(t==='inventory'){el.innerHTML=`<div class="panel"><strong>Equipment</strong><p class="small">Weapon: ${hero().weapon} · Slots: ${hero().slots}<br>Armor: ${hero().armor}<br>Embedded Soul: ${hero().soul||'Empty'}</p><button onclick="embedSoul()">Embed Element Soul</button></div><div class="panel"><strong>Items</strong>${Object.entries(state.items).map(([k,v])=>`<div class="choice"><span>${k}</span><span>× ${v}</span></div>`).join('')}</div><div class="panel"><strong>Party formation</strong><p class="small">Active: ${state.party.map(c=>c.name).join(', ')}</p><button onclick="switchParty()">Switch party members</button></div>`;}else if(t==='skills'){el.innerHTML=`<div class="panel"><strong>${hero().name} · ${hero().cls}</strong><p class="small">${hero().element} Strike — elemental damage, 5 SP.</p><p class="small">Holy / Darkness Art — high damage against all elements, 9 SP.</p><p class="small">Basic Attack — physical damage.</p></div><div class="panel"><strong>${state.companion}</strong><p class="small">${state.compElement} Familiar — companion elemental technique (party support skill).</p></div>`;}else{el.innerHTML=`<div class="panel"><strong>Journal</strong><p class="small">Main quest: Discover why Fortufa and Banana are rewriting the world. Their cause may be more complicated than conquest: they want a safe homeland for animals and cryptids.</p><p class="small">Known: Maia is ten and learning to face her fear of the dark. Bertha is the party’s warm, protective mother figure. Antonio is an undead veteran who still enjoys a drink and an occasional smoke. Roderick, a wise metalhead wanderer, stays out of sight on roads and maps, appearing only when needed.</p><p class="small">Bosses defeated: ${state.flags.bossWater?'Tide Warden':'None'}.</p></div>`;}}
-function spend(name,stat){let c=state.party.concat(state.bench).find(x=>x.name===name);if(!c||!c.points)return; c.points--;c[stat]++;if(stat==='vit'){c.maxhp+=4;c.hp+=4}showTab('status');update();}
-function embedSoul(){let souls=Object.keys(state.items).filter(k=>k.endsWith('Soul')&&state.items[k]>0);if(!hero().soul&&state.flags.bossWater){hero().soul='Water Soul';state.items['Water Soul']=(state.items['Water Soul']||0)+1;}if(!souls.length&&!hero().soul){alert('Element Souls are boss-only drops. Defeat a boss or mini-boss first.');return;}let soul=souls[0]||hero().soul;if(hero().slots<1){alert('Your weapon has no soul slots.');return;}hero().soul=soul;hero().element=soul.replace(' Soul','');if(state.items[soul])state.items[soul]--;showTab('inventory');update();}
-function switchParty(){let all=state.party.concat(state.bench);let names=all.map(c=>c.name);let choice=prompt('Enter the name of a reserve member to swap into the active party:\n'+state.bench.map(c=>c.name).join(', '));if(!choice)return;let reserve=state.bench.find(c=>c.name.toLowerCase()===choice.toLowerCase());if(!reserve)return;let outgoing=state.party.pop();outgoing.active=false;reserve.active=true;state.party.push(reserve);state.bench=state.bench.filter(c=>c!==reserve);state.bench.push(outgoing);showTab('inventory');update();}
-function update(){if(!hero())return;$('gold').textContent=`◈ ${state.gold} G`;$('level').textContent=`LV ${hero().level}`;$('party').innerHTML=state.party.concat(state.bench).map(c=>`<div class="panel"><div class="choice"><strong>${c.face} ${c.name}</strong><span class="pill">${c.active?'ACTIVE':'RESERVE'}</span></div><div class="small">Lv ${c.level} · ${c.element}</div><div class="small">HP ${c.hp}/${c.maxhp}</div><div class="bar"><i style="width:${100*c.hp/c.maxhp}%"></i></div><div class="small">SP ${c.sp}/${c.maxsp}</div><div class="bar mp"><i style="width:${100*c.sp/c.maxsp}%"></i></div></div>`).join('');showTab(state.tab);}
-function draw(type){let c=$('world'),x=c.getContext('2d');x.imageSmoothingEnabled=false;let palettes={ruins:['#17162a','#34334b','#79617d'],camp:['#1c1b32','#51405c','#b08c66'],forest:['#101f29','#234b42','#6d9b68'],crossroads:['#29223a','#65506d','#b48d75'],village:['#29233a','#65516b','#b48e70'],shrine:['#12212d','#31505d','#8c9da0'],battle:['#2b1e39','#50364b','#b75f62'],victory:['#28213a','#4e425d','#e9c77b']};let p=palettes[type]||palettes.ruins;x.fillStyle=p[0];x.fillRect(0,0,480,270);for(let i=0;i<90;i++){let xx=(i*71)%480,yy=(i*37)%270;x.fillStyle=i%3===0?p[1]:p[2];x.fillRect(xx,yy,2+(i%4),2+(i%3));}if(type==='forest'){for(let i=0;i<11;i++){let xx=i*49;x.fillStyle='#182e2b';x.fillRect(xx+8,50,24,190);x.fillStyle='#285448';x.fillRect(xx-6,32,54,65);x.fillStyle='#426a51';x.fillRect(xx+3,18,32,24);}}else if(type==='village'){for(let i=0;i<5;i++){let xx=i*105+10;x.fillStyle='#45334e';x.fillRect(xx,110,70,100);x.fillStyle='#9a665d';x.fillRect(xx-8,96,86,22);x.fillStyle='#d6b477';x.fillRect(xx+27,145,17,30);}}else if(type==='shrine'){x.fillStyle='#6b6374';x.fillRect(155,65,170,160);x.fillStyle='#a98e9a';x.fillRect(140,55,200,18);x.fillStyle='#1a1728';x.fillRect(205,120,70,105);x.fillStyle='#9fc4c4';x.fillRect(232,135,12,45);}else if(type==='battle'||type==='victory'){x.fillStyle='#58405c';x.fillRect(0,180,480,90);x.fillStyle='#92705c';for(let i=0;i<8;i++)x.fillRect(i*65,175+(i%2)*9,40,4);}else{x.fillStyle='#4a3d56';x.fillRect(0,205,480,65);for(let i=0;i<5;i++){x.fillStyle='#807087';x.fillRect(i*110+10,90+(i%2)*20,60,115);x.fillStyle='#b39a89';x.fillRect(i*110+3,83+(i%2)*20,74,12);}}x.fillStyle='#e7c982';x.font='12px monospace';x.fillText('✦  THE SHATTERED REALM  ✦',12,20);}
-function save(){try{localStorage.setItem('shatteredRealmSave',JSON.stringify(state))}catch(e){}}setInterval(save,4000);function load(){try{let s=localStorage.getItem('shatteredRealmSave');if(s){state=JSON.parse(s);if(state.party?.length){if(state.screen==='battle')state.enemy=null;hub();update();return true}}}catch(e){}return false;}
-if(!load())intro();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
-</script></body></html>
+const config = {
+ type: Phaser.AUTO,
+ width: window.innerWidth,
+ height: window.innerHeight,
+ backgroundColor: '#263329',
+ scale: {
+  mode: Phaser.Scale.RESIZE,
+  autoCenter: Phaser.Scale.CENTER_BOTH
+ },
+ physics: {
+  default:'arcade',
+  arcade:{debug:false}
+ },
+ scene:{create,update}
+};
+const game = new Phaser.Game(config);
+let player, cursors, joystick={x:0,y:0};
+let world, messageTimer;
+
+function create() {
+ const s=this;
+ world=s.physics.add.staticGroup();
+
+ // Ground and terrain
+ const graphics=s.add.graphics();
+ graphics.fillStyle(0x354b38);
+ graphics.fillRect(0,0,2400,1600);
+ graphics.fillStyle(0x465d42);
+ for(let i=0;i<100;i++){
+  graphics.fillCircle(
+   Phaser.Math.Between(20,2380),
+   Phaser.Math.Between(20,1580),
+   Phaser.Math.Between(3,12)
+  );
+ }
+
+ // Trees
+ for(let i=0;i<65;i++){
+  let x=Phaser.Math.Between(80,2320);
+  let y=Phaser.Math.Between(80,1520);
+  let tree=s.add.rectangle(x,y,34,42,0x182c20);
+  s.physics.add.existing(tree,true);
+  world.add(tree);
+ }
+
+ // Temporary Roderick character
+ player=s.add.container(1200,800);
+ const shadow=s.add.ellipse(0,12,28,10,0x000000,0.4);
+ const body=s.add.rectangle(0,0,19,27,0x282337);
+ const head=s.add.circle(0,-17,9,0xd5a078);
+ const hair=s.add.rectangle(0,-26,19,7,0x70452d);
+ player.add([shadow,body,head,hair]);
+ s.physics.add.existing(player);
+ player.body.setCollideWorldBounds(true);
+ player.body.setSize(22,30);
+ s.physics.add.collider(player,world);
+
+ s.physics.world.setBounds(0,0,2400,1600);
+ s.cameras.main.setBounds(0,0,2400,1600);
+ s.cameras.main.startFollow(player,true,0.08,0.08);
+
+ cursors=s.input.keyboard.createCursorKeys();
+ s.input.keyboard.addKeys('W,A,S,D');
+
+ setupControls();
+ showMessage('RODERICK AWAKENS');
+}
+
+function setupControls(){
+ const stick=document.getElementById('stick');
+ const knob=document.getElementById('knob');
+ let active=false;
+
+ function move(e){
+  const r=stick.getBoundingClientRect();
+  let dx=e.clientX-(r.left+r.width/2);
+  let dy=e.clientY-(r.top+r.height/2);
+  const length=Math.hypot(dx,dy);
+  const max=40;
+  if(length>max){dx=dx/length*max;dy=dy/length*max;}
+  joystick.x=dx/max;
+  joystick.y=dy/max;
+  knob.style.transform=`translate(${dx}px,${dy}px)`;
+ }
+ stick.addEventListener('pointerdown',e=>{
+  active=true;stick.setPointerCapture(e.pointerId);move(e);
+ });
+ stick.addEventListener('pointermove',e=>{if(active)move(e);});
+ function release(){
+  active=false;joystick.x=0;joystick.y=0;
+  knob.style.transform='translate(0,0)';
+ }
+ stick.addEventListener('pointerup',release);
+ stick.addEventListener('pointercancel',release);
+
+ document.getElementById('attack').onclick=()=>showMessage('ATTACK!');
+ document.getElementById('skill').onclick=()=>showMessage('NO SKILLS LEARNED YET');
+ document.getElementById('interact').onclick=()=>showMessage('NOTHING TO INTERACT WITH');
+ document.getElementById('menu').onclick=()=>showMessage('MENU COMING SOON');
+}
+
+function update(){
+ if(!player)return;
+ const speed=190;
+ let x=joystick.x,y=joystick.y;
+ if(cursors.left.isDown||this.input.keyboard.keys['A']?.isDown)x=-1;
+ if(cursors.right.isDown||this.input.keyboard.keys['D']?.isDown)x=1;
+ if(cursors.up.isDown||this.input.keyboard.keys['W']?.isDown)y=-1;
+ if(cursors.down.isDown||this.input.keyboard.keys['S']?.isDown)y=1;
+ const len=Math.hypot(x,y);
+ if(len>1){x/=len;y/=len;}
+ player.body.setVelocity(x*speed,y*speed);
+}
+
+function showMessage(text){
+ const el=document.getElementById('message');
+ el.textContent=text;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>el.textContent='',2200);
+}
+</script>
+</body>
+</html>
