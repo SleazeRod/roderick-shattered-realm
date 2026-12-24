@@ -7,55 +7,20 @@
 <title>Roderick: Shattered Realm</title>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 <style>
-* { box-sizing:border-box; }
-html,body {
- margin:0; width:100%; height:100%;
- overflow:hidden; background:#101018;
- touch-action:none;
-}
-canvas { display:block; }
-#hud {
- position:absolute; top:12px; left:12px;
- color:white; font: bold 13px Arial;
- text-shadow:1px 2px 3px black;
- pointer-events:none;
-}
-.bar { width:125px; height:9px; background:#333; margin:5px 0; border:1px solid #aaa; }
-.fill { height:100%; width:100%; }
-#hp { background:#b52235; }
-#mp { background:#2865bd; }
-#controls {
- position:absolute; inset:0; pointer-events:none;
-}
-#stick {
- position:absolute; bottom:28px; left:28px;
- width:125px; height:125px; border-radius:50%;
- background:#ffffff20; border:2px solid #ffffff65;
- pointer-events:auto; touch-action:none;
-}
-#knob {
- position:absolute; width:48px; height:48px;
- left:36px; top:36px; border-radius:50%;
- background:#ddddddaa; border:2px solid white;
-}
-.actions {
- position:absolute; bottom:30px; right:22px;
- display:grid; grid-template-columns:65px 65px;
- gap:12px; pointer-events:auto;
-}
-button {
- width:65px; height:65px; border-radius:50%;
- border:2px solid #ddd; background:#292c48dd;
- color:white; font-weight:bold; font-size:11px;
- touch-action:none;
-}
-button:active { background:#777; }
-#message {
- position:absolute; bottom:175px; width:100%;
- text-align:center; color:white;
- font:bold 14px Arial; text-shadow:1px 2px 3px black;
- pointer-events:none;
-}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101018;touch-action:none}
+canvas{display:block}
+#hud{position:absolute;top:12px;left:12px;color:white;font:bold 13px Arial;text-shadow:1px 2px 3px black;pointer-events:none}
+.bar{width:125px;height:9px;background:#333;margin:5px 0;border:1px solid #aaa}
+.fill{height:100%;width:100%}
+#hp{background:#b52235}#mp{background:#2865bd}
+#controls{position:absolute;inset:0;pointer-events:none}
+#stick{position:absolute;bottom:28px;left:28px;width:125px;height:125px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff65;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;left:36px;top:36px;border-radius:50%;background:#ddddddaa;border:2px solid white}
+.actions{position:absolute;bottom:30px;right:22px;display:grid;grid-template-columns:65px 65px;gap:12px;pointer-events:auto}
+button{width:65px;height:65px;border-radius:50%;border:2px solid #ddd;background:#292c48dd;color:white;font-weight:bold;font-size:11px;touch-action:none}
+button:active{background:#777}
+#message{position:absolute;bottom:175px;width:100%;text-align:center;color:white;font:bold 14px Arial;text-shadow:1px 2px 3px black;pointer-events:none}
 </style>
 </head>
 <body>
@@ -74,35 +39,40 @@ button:active { background:#777; }
  <button id="menu">MENU</button>
  </div>
 </div>
-<script>
-const config = {
- type: Phaser.AUTO,
- width: window.innerWidth,
- height: window.innerHeight,
- backgroundColor: '#263329',
- scale: {
-  mode: Phaser.Scale.RESIZE,
-  autoCenter: Phaser.Scale.CENTER_BOTH
- },
- physics: {
-  default:'arcade',
-  arcade:{debug:false}
- },
- scene:{create,update}
-};
-const game = new Phaser.Game(config);
-let player, cursors, joystick={x:0,y:0};
-let world, messageTimer;
 
-function create() {
+<script>
+const config={
+ type:Phaser.AUTO,
+ width:window.innerWidth,
+ height:window.innerHeight,
+ backgroundColor:'#263329',
+ scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},
+ physics:{default:'arcade',arcade:{debug:false}},
+ scene:{preload,create,update}
+};
+
+const game=new Phaser.Game(config);
+let player,cursors,keys,joystick={x:0,y:0};
+let world,messageTimer;
+let facing='front';
+
+function preload(){
+ this.load.spritesheet(
+  'roderick',
+  'roderick_sprite_sheet.png',
+  {frameWidth:384,frameHeight:256}
+ );
+}
+
+function create(){
  const s=this;
  world=s.physics.add.staticGroup();
 
- // Ground and terrain
  const graphics=s.add.graphics();
  graphics.fillStyle(0x354b38);
  graphics.fillRect(0,0,2400,1600);
  graphics.fillStyle(0x465d42);
+
  for(let i=0;i<100;i++){
   graphics.fillCircle(
    Phaser.Math.Between(20,2380),
@@ -120,16 +90,36 @@ function create() {
   world.add(tree);
  }
 
- // Temporary Roderick character
- player=s.add.container(1200,800);
- const shadow=s.add.ellipse(0,12,28,10,0x000000,0.4);
- const body=s.add.rectangle(0,0,19,27,0x282337);
- const head=s.add.circle(0,-17,9,0xd5a078);
- const hair=s.add.rectangle(0,-26,19,7,0x70452d);
- player.add([shadow,body,head,hair]);
- s.physics.add.existing(player);
+ // Roderick's animations
+ s.anims.create({
+  key:'walk-back',
+  frames:s.anims.generateFrameNumbers('roderick',{start:0,end:3}),
+  frameRate:7,repeat:-1
+ });
+ s.anims.create({
+  key:'walk-right',
+  frames:s.anims.generateFrameNumbers('roderick',{start:4,end:7}),
+  frameRate:7,repeat:-1
+ });
+ s.anims.create({
+  key:'walk-left',
+  frames:s.anims.generateFrameNumbers('roderick',{start:8,end:11}),
+  frameRate:7,repeat:-1
+ });
+ s.anims.create({
+  key:'walk-front',
+  frames:s.anims.generateFrameNumbers('roderick',{start:12,end:15}),
+  frameRate:7,repeat:-1
+ });
+
+ // Character
+ player=s.physics.add.sprite(1200,800,'roderick',12);
+ player.setScale(0.42);
+ player.setDepth(800);
+ player.body.setSize(105,55);
+ player.body.setOffset(139,185);
  player.body.setCollideWorldBounds(true);
- player.body.setSize(22,30);
+
  s.physics.add.collider(player,world);
 
  s.physics.world.setBounds(0,0,2400,1600);
@@ -137,7 +127,7 @@ function create() {
  s.cameras.main.startFollow(player,true,0.08,0.08);
 
  cursors=s.input.keyboard.createCursorKeys();
- s.input.keyboard.addKeys('W,A,S,D');
+ keys=s.input.keyboard.addKeys('W,A,S,D');
 
  setupControls();
  showMessage('RODERICK AWAKENS');
@@ -159,12 +149,20 @@ function setupControls(){
   joystick.y=dy/max;
   knob.style.transform=`translate(${dx}px,${dy}px)`;
  }
+
  stick.addEventListener('pointerdown',e=>{
-  active=true;stick.setPointerCapture(e.pointerId);move(e);
+  active=true;
+  stick.setPointerCapture(e.pointerId);
+  move(e);
  });
- stick.addEventListener('pointermove',e=>{if(active)move(e);});
+ stick.addEventListener('pointermove',e=>{
+  if(active)move(e);
+ });
+
  function release(){
-  active=false;joystick.x=0;joystick.y=0;
+  active=false;
+  joystick.x=0;
+  joystick.y=0;
   knob.style.transform='translate(0,0)';
  }
  stick.addEventListener('pointerup',release);
@@ -178,15 +176,33 @@ function setupControls(){
 
 function update(){
  if(!player)return;
+
  const speed=190;
- let x=joystick.x,y=joystick.y;
- if(cursors.left.isDown||this.input.keyboard.keys['A']?.isDown)x=-1;
- if(cursors.right.isDown||this.input.keyboard.keys['D']?.isDown)x=1;
- if(cursors.up.isDown||this.input.keyboard.keys['W']?.isDown)y=-1;
- if(cursors.down.isDown||this.input.keyboard.keys['S']?.isDown)y=1;
+ let x=joystick.x;
+ let y=joystick.y;
+
+ if(cursors.left.isDown||keys.A.isDown)x=-1;
+ if(cursors.right.isDown||keys.D.isDown)x=1;
+ if(cursors.up.isDown||keys.W.isDown)y=-1;
+ if(cursors.down.isDown||keys.S.isDown)y=1;
+
  const len=Math.hypot(x,y);
  if(len>1){x/=len;y/=len;}
+
  player.body.setVelocity(x*speed,y*speed);
+
+ if(Math.abs(x)>0.1||Math.abs(y)>0.1){
+  if(Math.abs(x)>Math.abs(y)){
+   facing=x>0?'right':'left';
+  }else{
+   facing=y>0?'front':'back';
+  }
+  player.anims.play('walk-'+facing,true);
+ }else{
+  player.anims.stop();
+  const idleFrames={back:0,right:4,left:8,front:12};
+  player.setFrame(idleFrames[facing]);
+ }
 }
 
 function showMessage(text){
